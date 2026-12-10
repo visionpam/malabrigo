@@ -10,19 +10,59 @@ import { defaultRoute } from "@/lib/access-control";
 
 export type AuthState = { success: boolean; message: string };
 const passwordSchema = z.object({ password: z.string().min(10), confirmation: z.string() }).refine((data) => data.password === data.confirmation, { message: "Las contraseñas no coinciden." });
+const invalidInvitationMessage = "La invitación o el código no son válidos, han vencido o agotaron sus intentos. Usa el enlace del correo o solicita una nueva invitación.";
+
+async function completeAccountActivation(invitationId: string, userId: string, passwordHash: string, method: "LINK" | "CODE") {
+  return db.$transaction(async (transaction) => {
+    const now = new Date();
+    const claimed = await transaction.accountInvitation.updateMany({
+      where: { id: invitationId, consumedAt: null, expiresAt: { gt: now }, ...(method === "CODE" ? { codeExpiresAt: { gt: now }, codeAttempts: { lt: 5 } } : {}) },
+      data: { consumedAt: now },
+    });
+    if (claimed.count !== 1) return false;
+    const activated = await transaction.user.updateMany({ where: { id: userId, status: "INVITED" }, data: { passwordHash, status: "ACTIVE" } });
+    if (activated.count !== 1) return false;
+    await transaction.accountInvitation.updateMany({ where: { userId, consumedAt: null }, data: { consumedAt: now } });
+    await transaction.auditLog.create({ data: { action: "ACCOUNT_ACTIVATED", entityType: "User", entityId: userId, after: { status: "ACTIVE", method } } });
+    return true;
+  });
+}
 
 export async function activateAccountAction(token: string, _state: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = passwordSchema.safeParse({ password: formData.get("password"), confirmation: formData.get("confirmation") });
   if (!parsed.success) return { success: false, message: parsed.error.issues[0]?.message ?? "Contraseña inválida." };
   if (!validatePassword(parsed.data.password)) return { success: false, message: "Usa al menos 10 caracteres, una letra, un número y un símbolo." };
-  const invitation = await db.accountInvitation.findFirst({ where: { tokenHash: tokenHash(token), consumedAt: null, expiresAt: { gt: new Date() } }, include: { user: true } });
+  const invitation = await db.accountInvitation.findFirst({ where: { tokenHash: tokenHash(token), consumedAt: null, expiresAt: { gt: new Date() }, user: { status: "INVITED" } } });
   if (!invitation) return { success: false, message: "La invitación es inválida o ha vencido." };
   const passwordHash = await hashPassword(parsed.data.password);
-  await db.$transaction(async (transaction) => {
-    await transaction.user.update({ where: { id: invitation.userId }, data: { passwordHash, status: "ACTIVE" } });
-    await transaction.accountInvitation.updateMany({ where: { userId: invitation.userId, consumedAt: null }, data: { consumedAt: new Date() } });
-    await transaction.auditLog.create({ data: { action: "ACCOUNT_ACTIVATED", entityType: "User", entityId: invitation.userId, after: { status: "ACTIVE" } } });
+  if (!await completeAccountActivation(invitation.id, invitation.userId, passwordHash, "LINK")) return { success: false, message: invalidInvitationMessage };
+  await createSession(invitation.userId); redirect("/");
+}
+
+export async function activateAccountWithCodeAction(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const parsed = z.object({
+    email: z.email().transform((value) => value.trim().toLowerCase()),
+    code: z.string().regex(/^\d{6}$/),
+  }).safeParse({ email: String(formData.get("email") ?? "").trim(), code: String(formData.get("code") ?? "").trim() });
+  if (!parsed.success) return { success: false, message: "Ingresa un correo válido y el código de seis dígitos." };
+  const password = passwordSchema.safeParse({ password: formData.get("password"), confirmation: formData.get("confirmation") });
+  if (!password.success) return { success: false, message: password.error.issues[0]?.message ?? "Contraseña inválida." };
+  if (!validatePassword(password.data.password)) return { success: false, message: "Usa al menos 10 caracteres, una letra, un número y un símbolo." };
+
+  const now = new Date();
+  const invitation = await db.accountInvitation.findFirst({
+    where: { user: { email: parsed.data.email, status: "INVITED" }, codeHash: { not: null }, consumedAt: null, expiresAt: { gt: now } },
+    orderBy: { sentAt: "desc" },
   });
+  if (!invitation?.codeHash || !invitation.codeExpiresAt || invitation.codeExpiresAt <= now || invitation.codeAttempts >= 5) {
+    return { success: false, message: invalidInvitationMessage };
+  }
+  if (!await verifyPassword(parsed.data.code, invitation.codeHash)) {
+    await db.accountInvitation.updateMany({ where: { id: invitation.id, consumedAt: null, codeAttempts: { lt: 5 } }, data: { codeAttempts: { increment: 1 } } });
+    return { success: false, message: invalidInvitationMessage };
+  }
+  const passwordHash = await hashPassword(password.data.password);
+  if (!await completeAccountActivation(invitation.id, invitation.userId, passwordHash, "CODE")) return { success: false, message: invalidInvitationMessage };
   await createSession(invitation.userId); redirect("/");
 }
 

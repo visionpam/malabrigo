@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { KeyRound, LoaderCircle, LogIn, Mail } from "lucide-react";
 import type { AuthState } from "./auth-actions";
-import { activateAccountAction, changePasswordAction, loginAction, requestPasswordResetAction, resetPasswordAction } from "./auth-actions";
+import { activateAccountAction, activateAccountWithCodeAction, changePasswordAction, loginAction, requestPasswordResetAction, resetPasswordAction } from "./auth-actions";
 
 const initialState: AuthState = { success: false, message: "" };
 
@@ -25,6 +25,11 @@ export function ActivationForm({ token }: { token: string }) {
   const action = activateAccountAction.bind(null, token);
   const [state, formAction, pending] = useActionState(action, initialState);
   return <form action={formAction} className="auth-form"><PasswordFields /><Message state={state} /><button className="primary-button auth-submit" disabled={pending}>{pending ? <LoaderCircle className="spinner" size={17} /> : <KeyRound size={17} />}{pending ? "Activando..." : "Crear contraseña y activar"}</button></form>;
+}
+
+export function ActivationCodeForm() {
+  const [state, formAction, pending] = useActionState(activateAccountWithCodeAction, initialState);
+  return <form action={formAction} className="auth-form"><label><span>Correo electrónico</span><input name="email" type="email" autoComplete="email" required /></label><label><span>Código de verificación</span><input name="code" type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" placeholder="000000" required /></label><PasswordFields /><Message state={state} /><button className="primary-button auth-submit" disabled={pending}>{pending ? <LoaderCircle className="spinner" size={17} /> : <KeyRound size={17} />}{pending ? "Activando..." : "Crear contraseña y activar"}</button></form>;
 }
 
 export function LoginForm() {

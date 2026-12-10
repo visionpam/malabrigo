@@ -658,6 +658,9 @@ export const AccountInvitationScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   tokenHash: 'tokenHash',
+  codeHash: 'codeHash',
+  codeExpiresAt: 'codeExpiresAt',
+  codeAttempts: 'codeAttempts',
   expiresAt: 'expiresAt',
   consumedAt: 'consumedAt',
   sentAt: 'sentAt'

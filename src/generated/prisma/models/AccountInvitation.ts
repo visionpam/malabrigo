@@ -20,14 +20,27 @@ export type AccountInvitationModel = runtime.Types.Result.DefaultSelection<Prism
 
 export type AggregateAccountInvitation = {
   _count: AccountInvitationCountAggregateOutputType | null
+  _avg: AccountInvitationAvgAggregateOutputType | null
+  _sum: AccountInvitationSumAggregateOutputType | null
   _min: AccountInvitationMinAggregateOutputType | null
   _max: AccountInvitationMaxAggregateOutputType | null
+}
+
+export type AccountInvitationAvgAggregateOutputType = {
+  codeAttempts: number | null
+}
+
+export type AccountInvitationSumAggregateOutputType = {
+  codeAttempts: number | null
 }
 
 export type AccountInvitationMinAggregateOutputType = {
   id: string | null
   userId: string | null
   tokenHash: string | null
+  codeHash: string | null
+  codeExpiresAt: Date | null
+  codeAttempts: number | null
   expiresAt: Date | null
   consumedAt: Date | null
   sentAt: Date | null
@@ -37,6 +50,9 @@ export type AccountInvitationMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   tokenHash: string | null
+  codeHash: string | null
+  codeExpiresAt: Date | null
+  codeAttempts: number | null
   expiresAt: Date | null
   consumedAt: Date | null
   sentAt: Date | null
@@ -46,6 +62,9 @@ export type AccountInvitationCountAggregateOutputType = {
   id: number
   userId: number
   tokenHash: number
+  codeHash: number
+  codeExpiresAt: number
+  codeAttempts: number
   expiresAt: number
   consumedAt: number
   sentAt: number
@@ -53,10 +72,21 @@ export type AccountInvitationCountAggregateOutputType = {
 }
 
 
+export type AccountInvitationAvgAggregateInputType = {
+  codeAttempts?: true
+}
+
+export type AccountInvitationSumAggregateInputType = {
+  codeAttempts?: true
+}
+
 export type AccountInvitationMinAggregateInputType = {
   id?: true
   userId?: true
   tokenHash?: true
+  codeHash?: true
+  codeExpiresAt?: true
+  codeAttempts?: true
   expiresAt?: true
   consumedAt?: true
   sentAt?: true
@@ -66,6 +96,9 @@ export type AccountInvitationMaxAggregateInputType = {
   id?: true
   userId?: true
   tokenHash?: true
+  codeHash?: true
+  codeExpiresAt?: true
+  codeAttempts?: true
   expiresAt?: true
   consumedAt?: true
   sentAt?: true
@@ -75,6 +108,9 @@ export type AccountInvitationCountAggregateInputType = {
   id?: true
   userId?: true
   tokenHash?: true
+  codeHash?: true
+  codeExpiresAt?: true
+  codeAttempts?: true
   expiresAt?: true
   consumedAt?: true
   sentAt?: true
@@ -119,6 +155,18 @@ export type AccountInvitationAggregateArgs<ExtArgs extends runtime.Types.Extensi
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AccountInvitationAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   *
+   * Select which fields to sum
+  **/
+  _sum?: AccountInvitationSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   *
    * Select which fields to find the minimum value
   **/
   _min?: AccountInvitationMinAggregateInputType
@@ -149,6 +197,8 @@ export type AccountInvitationGroupByArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   _count?: AccountInvitationCountAggregateInputType | true
+  _avg?: AccountInvitationAvgAggregateInputType
+  _sum?: AccountInvitationSumAggregateInputType
   _min?: AccountInvitationMinAggregateInputType
   _max?: AccountInvitationMaxAggregateInputType
 }
@@ -157,10 +207,15 @@ export type AccountInvitationGroupByOutputType = {
   id: string
   userId: string
   tokenHash: string
+  codeHash: string | null
+  codeExpiresAt: Date | null
+  codeAttempts: number
   expiresAt: Date
   consumedAt: Date | null
   sentAt: Date
   _count: AccountInvitationCountAggregateOutputType | null
+  _avg: AccountInvitationAvgAggregateOutputType | null
+  _sum: AccountInvitationSumAggregateOutputType | null
   _min: AccountInvitationMinAggregateOutputType | null
   _max: AccountInvitationMaxAggregateOutputType | null
 }
@@ -187,6 +242,9 @@ export type AccountInvitationWhereInput = {
   id?: Prisma.UuidFilter<"AccountInvitation"> | string
   userId?: Prisma.UuidFilter<"AccountInvitation"> | string
   tokenHash?: Prisma.StringFilter<"AccountInvitation"> | string
+  codeHash?: Prisma.StringNullableFilter<"AccountInvitation"> | string | null
+  codeExpiresAt?: Prisma.DateTimeNullableFilter<"AccountInvitation"> | Date | string | null
+  codeAttempts?: Prisma.IntFilter<"AccountInvitation"> | number
   expiresAt?: Prisma.DateTimeFilter<"AccountInvitation"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"AccountInvitation"> | Date | string | null
   sentAt?: Prisma.DateTimeFilter<"AccountInvitation"> | Date | string
@@ -197,6 +255,9 @@ export type AccountInvitationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  codeHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  codeExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  codeAttempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrder
@@ -210,6 +271,9 @@ export type AccountInvitationWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.AccountInvitationWhereInput[]
   NOT?: Prisma.AccountInvitationWhereInput | Prisma.AccountInvitationWhereInput[]
   userId?: Prisma.UuidFilter<"AccountInvitation"> | string
+  codeHash?: Prisma.StringNullableFilter<"AccountInvitation"> | string | null
+  codeExpiresAt?: Prisma.DateTimeNullableFilter<"AccountInvitation"> | Date | string | null
+  codeAttempts?: Prisma.IntFilter<"AccountInvitation"> | number
   expiresAt?: Prisma.DateTimeFilter<"AccountInvitation"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"AccountInvitation"> | Date | string | null
   sentAt?: Prisma.DateTimeFilter<"AccountInvitation"> | Date | string
@@ -220,12 +284,17 @@ export type AccountInvitationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  codeHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  codeExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  codeAttempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   _count?: Prisma.AccountInvitationCountOrderByAggregateInput
+  _avg?: Prisma.AccountInvitationAvgOrderByAggregateInput
   _max?: Prisma.AccountInvitationMaxOrderByAggregateInput
   _min?: Prisma.AccountInvitationMinOrderByAggregateInput
+  _sum?: Prisma.AccountInvitationSumOrderByAggregateInput
 }
 
 export type AccountInvitationScalarWhereWithAggregatesInput = {
@@ -235,6 +304,9 @@ export type AccountInvitationScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"AccountInvitation"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"AccountInvitation"> | string
   tokenHash?: Prisma.StringWithAggregatesFilter<"AccountInvitation"> | string
+  codeHash?: Prisma.StringNullableWithAggregatesFilter<"AccountInvitation"> | string | null
+  codeExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AccountInvitation"> | Date | string | null
+  codeAttempts?: Prisma.IntWithAggregatesFilter<"AccountInvitation"> | number
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"AccountInvitation"> | Date | string
   consumedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AccountInvitation"> | Date | string | null
   sentAt?: Prisma.DateTimeWithAggregatesFilter<"AccountInvitation"> | Date | string
@@ -243,6 +315,9 @@ export type AccountInvitationScalarWhereWithAggregatesInput = {
 export type AccountInvitationCreateInput = {
   id?: string
   tokenHash: string
+  codeHash?: string | null
+  codeExpiresAt?: Date | string | null
+  codeAttempts?: number
   expiresAt: Date | string
   consumedAt?: Date | string | null
   sentAt?: Date | string
@@ -253,6 +328,9 @@ export type AccountInvitationUncheckedCreateInput = {
   id?: string
   userId: string
   tokenHash: string
+  codeHash?: string | null
+  codeExpiresAt?: Date | string | null
+  codeAttempts?: number
   expiresAt: Date | string
   consumedAt?: Date | string | null
   sentAt?: Date | string
@@ -261,6 +339,9 @@ export type AccountInvitationUncheckedCreateInput = {
 export type AccountInvitationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  codeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -271,6 +352,9 @@ export type AccountInvitationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  codeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -280,6 +364,9 @@ export type AccountInvitationCreateManyInput = {
   id?: string
   userId: string
   tokenHash: string
+  codeHash?: string | null
+  codeExpiresAt?: Date | string | null
+  codeAttempts?: number
   expiresAt: Date | string
   consumedAt?: Date | string | null
   sentAt?: Date | string
@@ -288,6 +375,9 @@ export type AccountInvitationCreateManyInput = {
 export type AccountInvitationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  codeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -297,6 +387,9 @@ export type AccountInvitationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  codeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -316,15 +409,25 @@ export type AccountInvitationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  codeHash?: Prisma.SortOrder
+  codeExpiresAt?: Prisma.SortOrder
+  codeAttempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
+}
+
+export type AccountInvitationAvgOrderByAggregateInput = {
+  codeAttempts?: Prisma.SortOrder
 }
 
 export type AccountInvitationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  codeHash?: Prisma.SortOrder
+  codeExpiresAt?: Prisma.SortOrder
+  codeAttempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
@@ -334,9 +437,16 @@ export type AccountInvitationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  codeHash?: Prisma.SortOrder
+  codeExpiresAt?: Prisma.SortOrder
+  codeAttempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
+}
+
+export type AccountInvitationSumOrderByAggregateInput = {
+  codeAttempts?: Prisma.SortOrder
 }
 
 export type AccountInvitationCreateNestedManyWithoutUserInput = {
@@ -384,6 +494,9 @@ export type AccountInvitationUncheckedUpdateManyWithoutUserNestedInput = {
 export type AccountInvitationCreateWithoutUserInput = {
   id?: string
   tokenHash: string
+  codeHash?: string | null
+  codeExpiresAt?: Date | string | null
+  codeAttempts?: number
   expiresAt: Date | string
   consumedAt?: Date | string | null
   sentAt?: Date | string
@@ -392,6 +505,9 @@ export type AccountInvitationCreateWithoutUserInput = {
 export type AccountInvitationUncheckedCreateWithoutUserInput = {
   id?: string
   tokenHash: string
+  codeHash?: string | null
+  codeExpiresAt?: Date | string | null
+  codeAttempts?: number
   expiresAt: Date | string
   consumedAt?: Date | string | null
   sentAt?: Date | string
@@ -430,6 +546,9 @@ export type AccountInvitationScalarWhereInput = {
   id?: Prisma.UuidFilter<"AccountInvitation"> | string
   userId?: Prisma.UuidFilter<"AccountInvitation"> | string
   tokenHash?: Prisma.StringFilter<"AccountInvitation"> | string
+  codeHash?: Prisma.StringNullableFilter<"AccountInvitation"> | string | null
+  codeExpiresAt?: Prisma.DateTimeNullableFilter<"AccountInvitation"> | Date | string | null
+  codeAttempts?: Prisma.IntFilter<"AccountInvitation"> | number
   expiresAt?: Prisma.DateTimeFilter<"AccountInvitation"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"AccountInvitation"> | Date | string | null
   sentAt?: Prisma.DateTimeFilter<"AccountInvitation"> | Date | string
@@ -438,6 +557,9 @@ export type AccountInvitationScalarWhereInput = {
 export type AccountInvitationCreateManyUserInput = {
   id?: string
   tokenHash: string
+  codeHash?: string | null
+  codeExpiresAt?: Date | string | null
+  codeAttempts?: number
   expiresAt: Date | string
   consumedAt?: Date | string | null
   sentAt?: Date | string
@@ -446,6 +568,9 @@ export type AccountInvitationCreateManyUserInput = {
 export type AccountInvitationUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  codeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -454,6 +579,9 @@ export type AccountInvitationUpdateWithoutUserInput = {
 export type AccountInvitationUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  codeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -462,6 +590,9 @@ export type AccountInvitationUncheckedUpdateWithoutUserInput = {
 export type AccountInvitationUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  codeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -473,6 +604,9 @@ export type AccountInvitationSelect<ExtArgs extends runtime.Types.Extensions.Int
   id?: boolean
   userId?: boolean
   tokenHash?: boolean
+  codeHash?: boolean
+  codeExpiresAt?: boolean
+  codeAttempts?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
   sentAt?: boolean
@@ -483,6 +617,9 @@ export type AccountInvitationSelectCreateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   userId?: boolean
   tokenHash?: boolean
+  codeHash?: boolean
+  codeExpiresAt?: boolean
+  codeAttempts?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
   sentAt?: boolean
@@ -493,6 +630,9 @@ export type AccountInvitationSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   userId?: boolean
   tokenHash?: boolean
+  codeHash?: boolean
+  codeExpiresAt?: boolean
+  codeAttempts?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
   sentAt?: boolean
@@ -503,12 +643,15 @@ export type AccountInvitationSelectScalar = {
   id?: boolean
   userId?: boolean
   tokenHash?: boolean
+  codeHash?: boolean
+  codeExpiresAt?: boolean
+  codeAttempts?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
   sentAt?: boolean
 }
 
-export type AccountInvitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "tokenHash" | "expiresAt" | "consumedAt" | "sentAt", ExtArgs["result"]["accountInvitation"]>
+export type AccountInvitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "tokenHash" | "codeHash" | "codeExpiresAt" | "codeAttempts" | "expiresAt" | "consumedAt" | "sentAt", ExtArgs["result"]["accountInvitation"]>
 export type AccountInvitationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -528,6 +671,9 @@ export type $AccountInvitationPayload<ExtArgs extends runtime.Types.Extensions.I
     id: string
     userId: string
     tokenHash: string
+    codeHash: string | null
+    codeExpiresAt: Date | null
+    codeAttempts: number
     expiresAt: Date
     consumedAt: Date | null
     sentAt: Date
@@ -958,6 +1104,9 @@ export interface AccountInvitationFieldRefs {
   readonly id: Prisma.FieldRef<"AccountInvitation", 'String'>
   readonly userId: Prisma.FieldRef<"AccountInvitation", 'String'>
   readonly tokenHash: Prisma.FieldRef<"AccountInvitation", 'String'>
+  readonly codeHash: Prisma.FieldRef<"AccountInvitation", 'String'>
+  readonly codeExpiresAt: Prisma.FieldRef<"AccountInvitation", 'DateTime'>
+  readonly codeAttempts: Prisma.FieldRef<"AccountInvitation", 'Int'>
   readonly expiresAt: Prisma.FieldRef<"AccountInvitation", 'DateTime'>
   readonly consumedAt: Prisma.FieldRef<"AccountInvitation", 'DateTime'>
   readonly sentAt: Prisma.FieldRef<"AccountInvitation", 'DateTime'>

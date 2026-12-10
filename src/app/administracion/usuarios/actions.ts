@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createSecureToken, tokenHash } from "@/lib/account-security";
+import { createInvitationCredentials } from "@/lib/account-security";
 import { requirePermission } from "@/lib/access-control";
 import { db } from "@/lib/db";
 import { sendAccountInvitation } from "@/lib/email";
@@ -15,18 +15,18 @@ export async function createAdminUserAction(_state: AdminUserState, formData: Fo
   if (!parsed.success) return { success: false, message: parsed.error.issues[0]?.message ?? "Revisa los datos." };
   const permissionRows = await db.permission.findMany({ where: { code: { in: parsed.data.permissions } } });
   if (permissionRows.length !== parsed.data.permissions.length) return { success: false, message: "Hay permisos inválidos." };
-  const token = createSecureToken();
+  const invitation = await createInvitationCredentials();
   try {
     const user = await db.$transaction(async (transaction) => {
       const created = await transaction.user.create({ data: { displayName: parsed.data.displayName, email: parsed.data.email, status: "INVITED" } });
       const adminRole = await transaction.role.findUniqueOrThrow({ where: { code: "DIRECTION" } });
       await transaction.userRole.create({ data: { userId: created.id, roleId: adminRole.id } });
       await transaction.userPermission.createMany({ data: permissionRows.map((permission) => ({ userId: created.id, permissionId: permission.id })) });
-      await transaction.accountInvitation.create({ data: { userId: created.id, tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + 86400000) } });
+      await transaction.accountInvitation.create({ data: { userId: created.id, ...invitation.data } });
       await transaction.auditLog.create({ data: { actorUserId: actor.id, action: "ADMIN_USER_CREATED", entityType: "User", entityId: created.id, after: { email: created.email, permissions: parsed.data.permissions } } });
       return created;
     });
-    const delivery = await sendAccountInvitation({ email: user.email, name: user.displayName, token });
+    const delivery = await sendAccountInvitation({ email: user.email, name: user.displayName, token: invitation.token, code: invitation.code });
     revalidatePath("/administracion/usuarios");
     return { success: true, message: delivery.sent ? "Administrador creado e invitación enviada." : "Administrador creado, pero el correo no pudo enviarse. Revisa los registros de la función en Vercel." };
   } catch {

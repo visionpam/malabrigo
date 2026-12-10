@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { Prisma } from "@/generated/prisma/client";
-import { createSecureToken, tokenHash } from "@/lib/account-security";
+import { createInvitationCredentials } from "@/lib/account-security";
 import { db } from "@/lib/db";
 import { sendAccountInvitation } from "@/lib/email";
 import { createNumericCode } from "@/lib/identity";
@@ -97,7 +97,7 @@ export async function createMemberAction(_previousState: CreateMemberState, form
   }
 
   const memberCode = createNumericCode();
-  const invitationToken = createSecureToken();
+  const invitation = await createInvitationCredentials();
   let createdMemberId = "";
   try {
     await db.$transaction(async (transaction) => {
@@ -131,7 +131,7 @@ export async function createMemberAction(_previousState: CreateMemberState, form
       const roleCodes = [data.profileType !== "AMBASSADOR" ? "MEMBER" : null, data.profileType !== "INVESTOR" ? "AMBASSADOR" : null].filter((value): value is string => Boolean(value));
       const roles = await transaction.role.findMany({ where: { code: { in: roleCodes } }, select: { id: true } });
       if (roles.length) await transaction.userRole.createMany({ data: roles.map((role) => ({ userId: user.id, roleId: role.id })) });
-      await transaction.accountInvitation.create({ data: { userId: user.id, tokenHash: tokenHash(invitationToken), expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
+      await transaction.accountInvitation.create({ data: { userId: user.id, ...invitation.data } });
 
       await transaction.auditLog.create({
         data: {
@@ -161,7 +161,7 @@ export async function createMemberAction(_previousState: CreateMemberState, form
     return { success: false, message: "No fue posible guardar el socio. Inténtalo nuevamente." };
   }
 
-  const delivery = await sendAccountInvitation({ email: data.email, name: data.firstName, token: invitationToken });
+  const delivery = await sendAccountInvitation({ email: data.email, name: data.firstName, token: invitation.token, code: invitation.code });
   if (!delivery.sent) await db.auditLog.create({ data: { action: "INVITATION_DELIVERY_FAILED", entityType: "Member", entityId: createdMemberId, after: { reason: delivery.reason } } });
   revalidatePath("/socios");
   return { success: true, memberCode, invitationSent: delivery.sent, message: delivery.sent ? "Persona creada e invitación enviada." : "Persona creada. Configura el servicio de correo para enviar la invitación." };
@@ -269,7 +269,7 @@ export async function resendInvitationAction(memberId: string, _previousState: C
   const member = await db.member.findUnique({ where: { id: memberId }, include: { user: true, investorProfile: true, ambassadorProfile: true } });
   if (!member) return { success: false, message: "La persona ya no existe." };
   if (member.user?.status === "ACTIVE") return { success: false, message: "La cuenta ya está activa." };
-  const token = createSecureToken();
+  const invitation = await createInvitationCredentials();
   let invitationUserId = member.user?.id ?? "";
   await db.$transaction(async (transaction) => {
     if (!invitationUserId) {
@@ -281,9 +281,9 @@ export async function resendInvitationAction(memberId: string, _previousState: C
       if (roles.length) await transaction.userRole.createMany({ data: roles.map((role) => ({ userId: user.id, roleId: role.id })) });
     }
     await transaction.accountInvitation.updateMany({ where: { userId: invitationUserId, consumedAt: null }, data: { consumedAt: new Date() } });
-    await transaction.accountInvitation.create({ data: { userId: invitationUserId, tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
+    await transaction.accountInvitation.create({ data: { userId: invitationUserId, ...invitation.data } });
   });
-  const delivery = await sendAccountInvitation({ email: member.email, name: member.firstName, token });
+  const delivery = await sendAccountInvitation({ email: member.email, name: member.firstName, token: invitation.token, code: invitation.code });
   await db.auditLog.create({ data: { actorUserId: actor.id, action: delivery.sent ? "INVITATION_RESENT" : "INVITATION_DELIVERY_FAILED", entityType: "Member", entityId: member.id, after: delivery.sent ? { email: member.email } : { reason: delivery.reason } } });
   return { success: delivery.sent, message: delivery.sent ? "Invitación reenviada correctamente." : "No se pudo enviar el correo. Revisa los registros de la función en Vercel." };
 }
