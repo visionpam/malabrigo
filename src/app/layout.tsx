@@ -62,12 +62,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     hasInvestorProfile: Boolean(user.member?.investorProfile),
     portalViewPreference,
   } : null;
-  const pqrsUnreadCount = user && (user.member?.ambassadorProfile || user.member?.investorProfile)
-    ? await db.pqrsCase.count({ where: { ownerId: user.id, lastAdminReplyAt: { not: null }, OR: [{ memberSeenAt: null }, { memberSeenAt: { lt: db.pqrsCase.fields.lastAdminReplyAt } }] } })
-    : 0;
-  const investorProjects = shellUser?.hasInvestorProfile
-    ? await db.constructionProject.findMany({ where: { active: true }, distinct: ["developmentName"], orderBy: { developmentName: "asc" }, select: { developmentName: true } })
-    : [];
+  const [pqrsUnreadCount, investorProjects] = await Promise.all([
+    user && (user.member?.ambassadorProfile || user.member?.investorProfile)
+      ? db.pqrsCase.count({ where: { ownerId: user.id, lastAdminReplyAt: { not: null }, OR: [{ memberSeenAt: null }, { memberSeenAt: { lt: db.pqrsCase.fields.lastAdminReplyAt } }] } })
+      : Promise.resolve(0),
+    shellUser?.hasInvestorProfile
+      ? db.constructionProject.findMany({ where: { active: true }, distinct: ["developmentName"], orderBy: { developmentName: "asc" }, select: { developmentName: true } })
+      : Promise.resolve([]),
+  ]);
   return (
     <html lang="es" data-theme={theme} suppressHydrationWarning>
       <body className={`${nunitoSans.variable} ${quicksand.variable}`}>

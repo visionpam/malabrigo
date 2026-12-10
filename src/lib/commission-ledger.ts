@@ -42,7 +42,43 @@ async function collectNetwork(transaction: Tx, ambassadorId: string) {
 }
 
 export async function readAmbassadorRankMetrics(ambassadorId: string) {
-  return db.$transaction((transaction) => collectNetwork(transaction, ambassadorId));
+  const [root, members, directPoints, pointRules] = await Promise.all([
+    db.ambassadorProfile.findUnique({ where: { id: ambassadorId }, select: { affiliatedAt: true } }),
+    db.$queryRaw<{ memberId: string; depth: number }[]>`
+      WITH RECURSIVE tree AS (
+        SELECT id, 0 AS depth FROM ambassador_profiles WHERE id = ${ambassadorId}::uuid
+        UNION ALL
+        SELECT child.id, tree.depth + 1
+        FROM ambassador_profiles child
+        JOIN tree ON child.sponsor_id = tree.id
+        WHERE tree.depth < 8 AND child.status::text = 'ACTIVE'
+      )
+      SELECT member_id AS "memberId", depth
+      FROM ambassador_profiles JOIN tree ON ambassador_profiles.id = tree.id
+      WHERE depth > 0
+      UNION ALL
+      SELECT investor_profiles.member_id AS "memberId", tree.depth + 1 AS depth
+      FROM investor_profiles JOIN tree ON investor_profiles.sponsor_id = tree.id
+      WHERE tree.depth < 8
+        AND investor_profiles.network_approval_status = 'APPROVED'
+        AND investor_profiles.status::text NOT IN ('WITHDRAWN', 'SUSPENDED')
+    `,
+    db.commissionEntry.aggregate({ where: { ambassadorId, generation: 1, status: { not: "REVERSED" } }, _sum: { points: true } }),
+    db.commissionRule.findMany({ where: { generation: 0, active: true, programId: { not: null }, mode: { not: null } }, orderBy: { version: "desc" }, select: { programId: true, mode: true, points: true } }),
+  ]);
+  if (!root) return null;
+  const memberIds = new Set(members.map((member) => member.memberId));
+  const directCount = new Set(members.filter((member) => member.depth === 1).map((member) => member.memberId)).size;
+  const sales = memberIds.size
+    ? await db.sale.findMany({ where: { memberId: { in: [...memberIds] }, status: { in: ["ACTIVE", "COMPLETED"] } }, select: { programId: true, mode: true } })
+    : [];
+  const pointsByProgramAndMode = new Map<string, number>();
+  for (const rule of pointRules) {
+    const key = `${rule.programId}:${rule.mode}`;
+    if (!pointsByProgramAndMode.has(key)) pointsByProgramAndMode.set(key, rule.points);
+  }
+  const volumePoints = sales.reduce((sum, sale) => sum + (pointsByProgramAndMode.get(`${sale.programId}:${sale.mode}`) ?? 0), 0);
+  return { affiliatedAt: root.affiliatedAt, memberCount: memberIds.size, directCount, directPoints: directPoints._sum.points ?? 0, volumePoints };
 }
 
 export async function reconcileAmbassadorRank(transaction: Tx, ambassadorId: string) {
