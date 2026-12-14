@@ -118,7 +118,7 @@ export function AppShell({ children, user, initialTheme = "dark", pqrsUnreadCoun
             <span>Ver como</span>
             <div>
               <Link href="/mi-red" aria-current={activePortalView === "AMBASSADOR" ? "page" : undefined} className={activePortalView === "AMBASSADOR" ? "active" : ""} onClick={() => selectPortalView("AMBASSADOR")}><Network aria-hidden="true" size={17} />Embajador</Link>
-              <Link href="/mi-portal" aria-current={activePortalView === "INVESTOR" ? "page" : undefined} className={activePortalView === "INVESTOR" ? "active" : ""} onClick={() => selectPortalView("INVESTOR")}><Landmark aria-hidden="true" size={17} />Inversionista</Link>
+              <Link href="/mi-portal" prefetch aria-current={activePortalView === "INVESTOR" ? "page" : undefined} className={activePortalView === "INVESTOR" ? "active" : ""} onClick={() => selectPortalView("INVESTOR")}><Landmark aria-hidden="true" size={17} />Inversionista</Link>
             </div>
           </div>
         )}
@@ -131,10 +131,10 @@ export function AppShell({ children, user, initialTheme = "dark", pqrsUnreadCoun
           {!!portalNavigation.length && <div className="nav-group"><span className="nav-group-label">{activePortalView === "AMBASSADOR" ? "Portal del embajador" : "Portal del inversionista"}</span>{portalNavigation.map(({ label, icon: Icon, href }) => {
             const active = href === "/mi-portal" ? pathname === href : pathname.startsWith(href);
             if (href === "/mi-portal/avance-obra") return <div className="nav-project-group" key={href}>
-              <div className="nav-project-heading"><Link className={active ? "nav-item active" : "nav-item"} href={href} onClick={() => { setProjectsOpen(true); setMenuOpen(false); setProfileOpen(false); }} aria-current={active ? "page" : undefined}><Icon aria-hidden="true" size={19} strokeWidth={1.8} /><span>{label}</span></Link><button type="button" className="nav-project-toggle" aria-label={`${projectsOpen ? "Ocultar" : "Mostrar"} proyectos`} aria-expanded={projectsOpen} onClick={() => setProjectsOpen((open) => !open)}><ChevronDown size={17} aria-hidden="true" /></button></div>
-              {projectsOpen && <div className="nav-submenu" role="group" aria-label="Proyectos disponibles">{investorProjects.length ? investorProjects.map((name) => <Link key={name} href={`${href}?proyecto=${encodeURIComponent(name)}`} onClick={() => { setMenuOpen(false); setProfileOpen(false); }}>{name}</Link>) : <span>Sin proyectos disponibles</span>}</div>}
+              <div className="nav-project-heading"><Link className={active ? "nav-item active" : "nav-item"} href={href} prefetch onClick={() => { setProjectsOpen(true); setMenuOpen(false); setProfileOpen(false); }} aria-current={active ? "page" : undefined}><Icon aria-hidden="true" size={19} strokeWidth={1.8} /><span>{label}</span></Link><button type="button" className="nav-project-toggle" aria-label={`${projectsOpen ? "Ocultar" : "Mostrar"} proyectos`} aria-expanded={projectsOpen} onClick={() => setProjectsOpen((open) => !open)}><ChevronDown size={17} aria-hidden="true" /></button></div>
+              {projectsOpen && <div className="nav-submenu" role="group" aria-label="Proyectos disponibles">{investorProjects.length ? investorProjects.map((name) => <Link key={name} href={`${href}?proyecto=${encodeURIComponent(name)}`} prefetch onClick={() => { setMenuOpen(false); setProfileOpen(false); }}>{name}</Link>) : <span>Sin proyectos disponibles</span>}</div>}
             </div>;
-            return <Link className={active ? "nav-item active" : "nav-item"} href={href} key={href} onClick={() => { setMenuOpen(false); setProfileOpen(false); }} aria-current={active ? "page" : undefined}><Icon aria-hidden="true" size={19} strokeWidth={1.8} /><span>{label}</span></Link>;
+            return <Link className={active ? "nav-item active" : "nav-item"} href={href} key={href} prefetch={activePortalView === "INVESTOR" ? true : undefined} onClick={() => { setMenuOpen(false); setProfileOpen(false); }} aria-current={active ? "page" : undefined}><Icon aria-hidden="true" size={19} strokeWidth={1.8} /><span>{label}</span></Link>;
           })}</div>}
         </nav>
 
