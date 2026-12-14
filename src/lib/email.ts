@@ -102,31 +102,32 @@ export async function sendAccountInvitation(input: { email: string; name: string
   const safeCodeUrl = escapeHtml(codeUrl);
   const safeCode = escapeHtml(input.code);
   const safeSiteName = escapeHtml(siteName);
+  const safeBaseUrl = escapeHtml(baseUrl);
   const logoUrl = escapeHtml(`${baseUrl}/branding/malabrigo-club-resort.png`);
   const subject = "Activa tu cuenta de Malabrigo Club Resort";
   const html = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${subject}</title></head>
 <body style="margin:0;padding:0;background:#121722;font-family:Arial,Helvetica,sans-serif;color:#102033;">
   <div style="display:none;font-size:1px;line-height:1px;color:#121722;max-height:0;max-width:0;opacity:0;overflow:hidden;">Tu acceso a Malabrigo Club Resort está listo. Crea tu contraseña con el enlace seguro.</div>
-  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width:100%;table-layout:fixed;border-collapse:collapse;background:#121722;"><tr><td align="center" style="padding:32px 12px;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width:100%;table-layout:fixed;border-collapse:collapse;background:#121722;"><tr><td align="center" style="padding:12px 12px;">
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width:100%;max-width:600px;table-layout:fixed;border-collapse:collapse;border:1px solid #354154;border-radius:18px;overflow:hidden;background:#ffffff;">
-      <tr><td align="center" style="background:#071b2b;padding:32px 24px 28px;border-bottom:3px solid #cda64f;">
-        <img src="${logoUrl}" width="112" alt="Malabrigo Club Resort" style="display:block;width:112px;max-width:100%;height:auto;border:0;border-radius:14px;background:#ffffff;">
-        <p style="margin:18px 0 0;color:#e9c777;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">Malabrigo Club Resort</p>
+      <tr><td align="center" style="background:#071b2b;padding:16px 20px 14px;border-bottom:3px solid #cda64f;">
+        <img src="${logoUrl}" width="76" alt="Malabrigo Club Resort" style="display:block;width:76px;max-width:100%;height:auto;border:0;border-radius:10px;background:#ffffff;">
+        <p style="margin:8px 0 0;color:#e9c777;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">Malabrigo Club Resort</p>
       </td></tr>
-      <tr><td align="center" style="padding:44px 32px 38px;">
-        <h1 style="margin:0 0 22px;color:#071b2b;font-family:Georgia,'Times New Roman',serif;font-size:38px;font-weight:400;line-height:1.2;">Hola, ${safeName}</h1>
-        <p style="margin:0;color:#253448;font-size:17px;line-height:1.65;">Tu acceso seguro a <strong style="color:#8c661d;">${safeSiteName}</strong> está listo. Puedes activar tu cuenta con este código o con el botón:</p>
-        <div style="margin:26px auto 8px;padding:18px 12px;max-width:320px;border-radius:12px;background:#e9eff6;color:#071b2b;font-family:Arial,Helvetica,sans-serif;font-size:36px;font-weight:700;letter-spacing:10px;line-height:1.2;">${safeCode}</div>
-        <p style="margin:0;color:#506175;font-size:13px;line-height:1.6;">El código vence en 30 minutos. <a href="${safeCodeUrl}" style="color:#7a591c;text-decoration:underline;">Ingresar código</a></p>
-        <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:30px auto 26px;"><tr><td align="center" bgcolor="#d9ad50" style="border-radius:10px;background:#d9ad50;"><a href="${safeUrl}" style="display:inline-block;padding:17px 30px;color:#071b2b;font-size:16px;font-weight:700;text-decoration:none;">Crear mi contraseña</a></td></tr></table>
-        <p style="margin:0 0 20px;color:#506175;font-size:14px;line-height:1.6;">El enlace vence en 24 horas. El código y el enlace solo pueden utilizarse una vez.</p>
+      <tr><td align="center" style="padding:22px 26px 20px;">
+        <h1 style="margin:0 0 12px;color:#071b2b;font-family:Georgia,'Times New Roman',serif;font-size:32px;font-weight:400;line-height:1.2;">Hola, ${safeName}</h1>
+        <p style="margin:0;color:#253448;font-size:15px;line-height:1.45;">Tu acceso seguro a <strong style="color:#8c661d;">${safeSiteName}</strong> está listo. Puedes activar tu cuenta con este código o con el botón:</p>
+        <div style="margin:14px auto 6px;padding:12px;max-width:320px;border-radius:12px;background:#e9eff6;color:#071b2b;font-family:Arial,Helvetica,sans-serif;font-size:32px;font-weight:700;letter-spacing:8px;line-height:1.2;">${safeCode}</div>
+        <p style="margin:0;color:#506175;font-size:12px;line-height:1.4;">El código vence en 30 minutos. <a href="${safeCodeUrl}" style="color:#7a591c;text-decoration:underline;">Ingresar código</a></p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px auto 14px;"><tr><td align="center" bgcolor="#d9ad50" style="border-radius:10px;background:#d9ad50;"><a href="${safeUrl}" style="display:inline-block;padding:13px 26px;color:#071b2b;font-size:15px;font-weight:700;text-decoration:none;">Crear mi contraseña</a></td></tr></table>
+        <p style="margin:0 0 10px;color:#506175;font-size:12px;line-height:1.4;">El enlace vence en 24 horas. El código y el enlace solo pueden utilizarse una vez.</p>
         <p style="margin:0;color:#506175;font-size:14px;line-height:1.6;">Si el botón no funciona, copia y pega este enlace en tu navegador:<br><a href="${safeUrl}" style="color:#7a591c;text-decoration:underline;overflow-wrap:anywhere;word-break:break-all;">${safeUrl}</a></p>
       </td></tr>
-      <tr><td style="padding:22px 32px;background:#f2f5f8;border-top:1px solid #dce3eb;">
+      <tr><td style="padding:12px 26px;background:#f2f5f8;border-top:1px solid #dce3eb;">
         <p style="margin:0;color:#506175;font-size:13px;line-height:1.6;">Si no esperabas esta invitación, puedes ignorar este correo. Nadie podrá activar tu cuenta sin acceder a este enlace.</p>
       </td></tr>
-      <tr><td align="center" style="padding:22px 24px;background:#071b2b;"><p style="margin:0;color:#d2dbe4;font-size:12px;line-height:1.6;">© ${new Date().getFullYear()} Malabrigo Club Resort<br>${safeSiteName}</p></td></tr>
+      <tr><td align="center" style="padding:12px 20px;background:#071b2b;"><p style="margin:0;color:#d2dbe4;font-size:12px;line-height:1.4;">© ${new Date().getFullYear()} Malabrigo Club Resort<br><a href="${safeBaseUrl}" style="color:#e9c777!important;text-decoration:underline;">${safeSiteName}</a></p></td></tr>
     </table>
   </td></tr></table>
 </body></html>`;
